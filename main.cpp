@@ -27,7 +27,8 @@ int main()
     AppState currentState = AppState::Menu;
     sf::Clock deltaClock;
 
-    while (window.isOpen()) {
+    while (window.isOpen()) 
+    {
         sf::Time dt = deltaClock.restart();
 
         while (const std::optional<sf::Event> event = window.pollEvent()) {

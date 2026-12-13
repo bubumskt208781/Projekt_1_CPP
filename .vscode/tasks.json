@@ -37,6 +37,38 @@
                 "isDefault": true
             },
             "detail": "Kompilacja g++.exe z bibliotekami SFML"
+        },
+        {
+            "type": "cppbuild",
+            "label": "Kompilacja testow",
+            "command": "C:\\mingw64\\bin\\g++.exe",
+            "args": [
+                "-fdiagnostics-color=always",
+                "-g",
+                "-std=c++17",
+                "${workspaceFolder}\\tests.cpp",
+                "${workspaceFolder}\\Game.cpp",
+                "${workspaceFolder}\\GameState.cpp",
+                "${workspaceFolder}\\Paletka.cpp",
+                "${workspaceFolder}\\Pilka.cpp",
+                "${workspaceFolder}\\ScoreManager.cpp",
+                "${workspaceFolder}\\Stone.cpp",
+                "-o",
+                "${workspaceFolder}\\tests.exe",
+                "-I", "C:\\SFML-3.1.0\\include",
+                "-L", "C:\\SFML-3.1.0\\lib",
+                "-lsfml-graphics-d",
+                "-lsfml-window-d",
+                "-lsfml-system-d"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": "build",
+            "detail": "Kompilacja testow jednostkowych (bez okna i UI)"
         }
     ]
 }
