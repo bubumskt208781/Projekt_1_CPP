@@ -1,90 +1,67 @@
 #include "Game.h"
+#include "Config.h"
 #include <algorithm>
-#include <iostream>
-#include <optional>
 
-
-const std::array<sf::Color, 4> Stone::m_colorLUT = {
-    sf::Color::Transparent, // L = 0
-    sf::Color::Red,         // L = 1
-    sf::Color::Yellow,      // L = 2
-    sf::Color::Blue         // L = 3
-};  
-
-Game::Game() :  m_paletka(320.f, 450.f, 100.f, 20.f, 8.f),
-                m_pilka(300.f, 350.f, 4.f, -3.f, 8.f)
-                
-        {
-            reset();
-    
-        }
-
+Game::Game()
+    : m_paletka(Config::PADDLE_START_X, Config::PADDLE_START_Y,
+                Config::PADDLE_WIDTH, Config::PADDLE_HEIGHT, Config::PADDLE_SPEED),
+      m_pilka(Config::BALL_START_X, Config::BALL_START_Y,
+              Config::BALL_START_VX, Config::BALL_START_VY, Config::BALL_RADIUS)
+{
+    reset();
+}
 
 void Game::reset()
 {
-    m_paletka = Paletka(400.f, 560.f, 100.f, 20.f, 8.f);
-    m_pilka = Pilka(400.f, 450.f, 4.f, -3.f, 8.f);
+    m_paletka.setPosition({Config::PADDLE_START_X, Config::PADDLE_START_Y});
+    m_pilka.reset({Config::BALL_START_X, Config::BALL_START_Y},
+                  {Config::BALL_START_VX, Config::BALL_START_VY});
     m_gameOver = false;
-    m_klatkaDebug = 0;
 
     m_bloki.clear();
+    m_bloki.reserve(Config::BLOCK_COLS * Config::BLOCK_ROWS);
 
-    const int ILOSC_KOLUMN = 6;
-    const int ILOSC_WIERSZY = 7;
-    const float ROZMIAR_BLOKU_Y = 20.f;
-    const float ROZMIAR_BLOKU_X = (WIDTH - (ILOSC_KOLUMN - 1) * 2.f) / ILOSC_KOLUMN;
+    for (int y = 0; y < Config::BLOCK_ROWS; ++y) {
+        for (int x = 0; x < Config::BLOCK_COLS; ++x) {
+            float posX = x * (Config::BLOCK_WIDTH + Config::BLOCK_GAP);
+            float posY = y * (Config::BLOCK_HEIGHT + Config::BLOCK_GAP) + Config::BLOCK_TOP_OFFSET;
+            int hp = (y < 1) ? 3 : (y < 3) ? 2 : 1;
 
-    m_bloki.reserve(ILOSC_KOLUMN * ILOSC_WIERSZY);
-
-    for (int y = 0; y < ILOSC_WIERSZY; ++y)
-    {
-        for (int x = 0; x < ILOSC_KOLUMN; ++x)
-        {
-            float posX = x * (ROZMIAR_BLOKU_X + 2.f);
-            float posY = y * (ROZMIAR_BLOKU_Y + 2.f) + 30.f;
-
-            int L = (y < 1) ? 3 : (y < 3) ? 2 : 1;
-
-            m_bloki.emplace_back(sf::Vector2f(posX, posY), sf::Vector2f(ROZMIAR_BLOKU_X, ROZMIAR_BLOKU_Y), L);
+            m_bloki.emplace_back(
+                sf::Vector2f(posX, posY),
+                sf::Vector2f(Config::BLOCK_WIDTH, Config::BLOCK_HEIGHT),
+                hp
+            );
         }
     }
 }
 
-
-
 void Game::update(sf::Time dt)
 {
-    (void)dt; 
+    (void)dt;
 
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
-    {
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) ||
+        sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left)) {
         m_paletka.moveLeft();
     }
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
-    {
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) ||
+        sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right)) {
         m_paletka.moveRight();
     }
-    m_paletka.clampToBounds(WIDTH);
+    m_paletka.clampToBounds(Config::WINDOW_WIDTH);
 
     m_pilka.move();
-    m_pilka.collideWalls(WIDTH, HEIGHT);
-
-    if (m_pilka.collidePaddle(m_paletka))
-    {
-        std::cout << "HIT PADDLE\n";
-    }
+    m_pilka.collideWalls(Config::WINDOW_WIDTH);
+    m_pilka.collidePaddle(m_paletka);
 
     sf::FloatRect ballBounds(
-        sf::Vector2f(m_pilka.getX() - m_pilka.getRadius(), m_pilka.getY() - m_pilka.getRadius()),
-        sf::Vector2f(m_pilka.getRadius() * 2.f, m_pilka.getRadius() * 2.f)
+        {m_pilka.getX() - m_pilka.getRadius(), m_pilka.getY() - m_pilka.getRadius()},
+        {m_pilka.getRadius() * 2.f, m_pilka.getRadius() * 2.f}
     );
 
-    for (auto& blok : m_bloki)
-    {
-        if (!blok.isDestroyed())
-        {
-            if (ballBounds.findIntersection(blok.getGlobalBounds()).has_value())
-            {
+    for (auto& blok : m_bloki) {
+        if (!blok.isDestroyed()) {
+            if (ballBounds.findIntersection(blok.getGlobalBounds()).has_value()) {
                 blok.trafienie();
                 m_pilka.bounceY();
                 break;
@@ -92,42 +69,22 @@ void Game::update(sf::Time dt)
         }
     }
 
-
     m_bloki.erase(
         std::remove_if(m_bloki.begin(), m_bloki.end(),
             [](const Stone& s) { return s.isDestroyed(); }),
         m_bloki.end()
     );
 
-    if (m_pilka.getY() - m_pilka.getRadius() > HEIGHT)
-    {
-        std::cout << "MISS! KONIEC GRY\n";
+    if (m_pilka.getY() - m_pilka.getRadius() > Config::WINDOW_HEIGHT) {
         m_gameOver = true;
     }
+}
 
-    m_klatkaDebug++;
-
-    if (m_klatkaDebug >= 30)
-    {
-        std::cout << "x=" << m_pilka.getX()
-                  << " y=" << m_pilka.getY()
-                  << " vx=" << m_pilka.getVx()
-                  << " vy=" << m_pilka.getVy() << std::endl;
-        m_klatkaDebug = 0;
+void Game::render(sf::RenderTarget& target) const
+{
+    for (const auto& blok : m_bloki) {
+        blok.draw(target);
     }
+    m_paletka.draw(target);
+    m_pilka.draw(target);
 }
-
-void Game::render(sf::RenderTarget& target){
-
-
-for (const auto& blok: m_bloki){
-
-    blok.draw(target);
-
-}
-
-m_paletka.draw(target);
-m_pilka.draw(target);
-
-}
-

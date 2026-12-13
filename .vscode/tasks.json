@@ -9,19 +9,23 @@
                 "-fdiagnostics-color=always",
                 "-g",
                 "-std=c++17",
-                "${file}",
-                "${fileDirname}\\Game.cpp",
+                "${workspaceFolder}\\main.cpp",
+                "${workspaceFolder}\\Game.cpp",
+                "${workspaceFolder}\\GameState.cpp",
+                "${workspaceFolder}\\Menu.cpp",
+                "${workspaceFolder}\\Paletka.cpp",
+                "${workspaceFolder}\\Pilka.cpp",
+                "${workspaceFolder}\\Stone.cpp",
                 "-o",
-                "${fileDirname}\\${fileBasenameNoExtension}.exe",
+                "${workspaceFolder}\\main.exe",
                 "-I", "C:\\SFML-3.1.0\\include",
                 "-L", "C:\\SFML-3.1.0\\lib",
                 "-lsfml-graphics-d",
                 "-lsfml-window-d",
                 "-lsfml-system-d"
-                
             ],
             "options": {
-                "cwd": "${fileDirname}"
+                "cwd": "${workspaceFolder}"
             },
             "problemMatcher": [
                 "$gcc"
