@@ -1,6 +1,8 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <vector>
+#include <cstddef>
+#include <string>
 #include "paletka.h"
 #include "pilka.h"
 #include "Stone.h"
@@ -13,6 +15,8 @@ private:
     Pilka m_pilka;
     std::vector<Stone> m_bloki;
     bool m_gameOver = false;
+    int m_score = 0;
+    bool m_victory = false;
     
 public:
 
@@ -25,7 +29,8 @@ public:
     bool loadFromFile(const std::string& filename);
 
     bool isGameOver() const { return m_gameOver; }
-    void clearGameOver() { m_gameOver = false; }
+    bool isVictory() const { return m_victory; }
+    int getScore() const { return m_score; }
 
     const Paletka& getPaletka() { return m_paletka; }
     const Pilka& getPilka() { return m_pilka; }

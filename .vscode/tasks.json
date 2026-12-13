@@ -12,6 +12,7 @@
                 "${workspaceFolder}\\main.cpp",
                 "${workspaceFolder}\\Game.cpp",
                 "${workspaceFolder}\\GameState.cpp",
+                "${workspaceFolder}\\Hud.cpp",
                 "${workspaceFolder}\\Menu.cpp",
                 "${workspaceFolder}\\Paletka.cpp",
                 "${workspaceFolder}\\Pilka.cpp",

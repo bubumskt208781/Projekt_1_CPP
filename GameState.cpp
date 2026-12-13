@@ -3,46 +3,47 @@
 #include <iostream>
 #include <fstream>
 
-
-void GameState::capture(const Paletka& pa, const Pilka& pi, const std::vector<Stone>& bloki) {
-
-    paddlePosition = sf::Vector2f({pa.getX(), pa.getY()});
-    ballPosition   = sf::Vector2f({pi.getX(), pi.getY()});
-    ballVelocity   = sf::Vector2f({pi.getVx(), pi.getVy()});
+void GameState::capture(const Paletka& pa, const Pilka& pi, const std::vector<Stone>& bloki, int currentScore)
+{
+    score          = currentScore;
+    paddlePosition = {pa.getX(), pa.getY()};
+    ballPosition   = {pi.getX(), pi.getY()};
+    ballVelocity   = {pi.getVx(), pi.getVy()};
 
     blocks.clear();
-
     for (const auto& b : bloki) {
         if (!b.isDestroyed()) {
             sf::Vector2f pos = b.getPosition();
-            blocks.push_back({ pos.x, pos.y, b.getHP() });
+            blocks.push_back({pos.x, pos.y, b.getHP()});
         }
     }
 }
 
-void GameState::print() const {
+void GameState::print() const
+{
+    std::cout << "SCORE: " << score << "\n";
     std::cout << "PADDLE: " << paddlePosition.x << " " << paddlePosition.y << "\n";
     std::cout << "BALL: " << ballPosition.x << " " << ballPosition.y
               << " | VEL: " << ballVelocity.x << " " << ballVelocity.y << "\n";
     std::cout << "BLOCKS: " << blocks.size() << "\n";
 }
 
-bool GameState::saveToFile(const std::string& filename) const {
+bool GameState::saveToFile(const std::string& filename) const
+{
     std::ofstream file(filename);
     if (!file.is_open())
-        return false; // zabezpieczenie czy plik się otworzył
+        return false;
 
+    file << "SCORE " << score << "\n";
     file << "PADDLE " << paddlePosition.x << " " << paddlePosition.y << "\n";
     file << "BALL " << ballPosition.x << " " << ballPosition.y << " "
          << ballVelocity.x << " " << ballVelocity.y << "\n";
     file << "BLOCKS_COUNT " << blocks.size() << "\n";
 
-    // Każdy blok w osobnej linijce: x y hp
     for (const auto& block : blocks) {
         file << block.x << " " << block.y << " " << block.hp << "\n";
     }
 
-    file.close();
     return true;
 }
 
@@ -52,52 +53,43 @@ bool GameState::loadFromFile(const std::string& filename)
     if (!file.is_open())
         return false;
 
-    std::string label; // zmienna pomocnicza na napisy "PADDLE", "BALL", "BLOCKS_COUNT"
+    std::string label;
 
-    // 1. Wczytaj Paletke
-    if (!(file >> label >> paddlePosition.x >> paddlePosition.y))
+    if (!(file >> label >> score) || label != "SCORE")
         return false;
 
-    // 2. Wczytaj Pilke
-    if (!(file >> label >> ballPosition.x >> ballPosition.y >> ballVelocity.x >> ballVelocity.y))
+    if (!(file >> label >> paddlePosition.x >> paddlePosition.y) || label != "PADDLE")
         return false;
 
-    // 3. Wczytaj Bloki
+    if (!(file >> label >> ballPosition.x >> ballPosition.y >> ballVelocity.x >> ballVelocity.y) || label != "BALL")
+        return false;
+
     int blocksCount = 0;
-    if (!(file >> label >> blocksCount))
+    if (!(file >> label >> blocksCount) || label != "BLOCKS_COUNT" || blocksCount < 0)
         return false;
 
-    blocks.clear(); // czyscimy stare dane
+    blocks.clear();
     for (int i = 0; i < blocksCount; ++i) {
         float x, y;
         int hp;
         if (!(file >> x >> y >> hp))
             return false;
-        blocks.push_back({ x, y, hp });
+        blocks.push_back({x, y, hp});
     }
 
-    file.close();
     return true;
 }
 
-
-void GameState::apply(Paletka& p, Pilka& b, std::vector<Stone>& stones) const 
+void GameState::apply(Paletka& p, Pilka& b, std::vector<Stone>& stones, int& outScore) const
 {
-    // 1. Ustawienie paletki i pilki
+    outScore = score;
     p.setPosition(paddlePosition);
     b.reset(ballPosition, ballVelocity);
 
-    // 2. Odtwarzanie blokow, wymiary jak podane w Game.cpp
     stones.clear();
-    const float WIDTH = 800.f;
-    const int ILOSC_KOLUMN = 6;
-    const float ROZMIAR_BLOKU_Y = 20.f;
-    const float ROZMIAR_BLOKU_X = (WIDTH - (ILOSC_KOLUMN - 1) * 2.f) / ILOSC_KOLUMN;
-
-    sf::Vector2f size(ROZMIAR_BLOKU_X, ROZMIAR_BLOKU_Y);
+    const sf::Vector2f size(Config::BLOCK_WIDTH, Config::BLOCK_HEIGHT);
 
     for (const auto& data : blocks) {
         stones.emplace_back(sf::Vector2f(data.x, data.y), size, data.hp);
     }
-
 }

@@ -4,9 +4,10 @@
 #include "Config.h"
 #include "Menu.h"
 #include "Game.h"
+#include "Hud.h"
 //usuwamy #include "GameState.h", odbiera tylko naciśniecia klawiszy, reszte robi game.h i cpp
 
-enum class AppState { Menu, Playing, Scores, Exiting };
+enum class AppState { Menu, Playing, GameOver, Victory, Scores, Exiting };
 
 int main()
 {
@@ -14,9 +15,11 @@ int main()
         sf::VideoMode({Config::WINDOW_WIDTH_PX, Config::WINDOW_HEIGHT_PX}),
         "Arkanoid"
     );
+    
     window.setFramerateLimit(Config::FPS_LIMIT);
 
     Menu menu(Config::WINDOW_WIDTH, Config::WINDOW_HEIGHT);
+    Hud hud(Config::WINDOW_WIDTH, Config::WINDOW_HEIGHT);
     Game game;
     AppState currentState = AppState::Menu;
     sf::Clock deltaClock;
@@ -72,6 +75,16 @@ int main()
                         }
                     }
                 }
+                else if (currentState == AppState::GameOver || currentState == AppState::Victory) {
+                    if (keyPressed->scancode == sf::Keyboard::Scancode::Enter) {
+                        game.reset();
+                        hud.setScore(game.getScore());
+                        currentState = AppState::Playing;
+                    }
+                    else if (keyPressed->scancode == sf::Keyboard::Scancode::Escape) {
+                        currentState = AppState::Menu;
+                    }
+                }
                 else if (currentState == AppState::Scores) {
                     if (keyPressed->scancode == sf::Keyboard::Scancode::Escape) {
                         currentState = AppState::Menu;
@@ -99,12 +112,23 @@ int main()
                 }
 
                 game.update(dt.asSeconds(), moveDir);
-                if (game.isGameOver()) {
-                    currentState = AppState::Menu;
+                hud.setScore(game.getScore());
+
+                if (game.isVictory()) {
+                    hud.setEndScreen(true, game.getScore());
+                    currentState = AppState::Victory;
+                }
+                else if (game.isGameOver()) {
+                    hud.setEndScreen(false, game.getScore());
+                    currentState = AppState::GameOver;
                 }
                 break;
             }   
 
+            case AppState::GameOver:
+                break;
+            case AppState::Victory:
+                break;
             case AppState::Scores:
                 break;
 
@@ -113,7 +137,7 @@ int main()
                 break;
 
         }
-        
+
         window.clear();
 
         if (currentState == AppState::Menu) {
@@ -121,6 +145,11 @@ int main()
         }
         else if (currentState == AppState::Playing) {
             game.render(window);
+            hud.drawGameplay(window);
+        }
+        else if (currentState == AppState::GameOver || currentState == AppState::Victory) {
+            game.render(window);
+            hud.drawEndScreen(window);
         }
 
         window.display();

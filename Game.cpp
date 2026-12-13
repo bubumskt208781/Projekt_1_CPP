@@ -17,8 +17,10 @@ void Game::reset()
     m_paletka.setPosition({Config::PADDLE_START_X, Config::PADDLE_START_Y});
     m_pilka.reset({Config::BALL_START_X, Config::BALL_START_Y},
                   {Config::BALL_START_VX, Config::BALL_START_VY});
-    m_gameOver = false;
 
+    m_score = 0;
+    m_gameOver = false;
+    m_victory = false;
     m_bloki.clear();
     m_bloki.reserve(Config::BLOCK_COLS * Config::BLOCK_ROWS);
 
@@ -39,7 +41,7 @@ void Game::reset()
 
 void Game::update(float dt, PaddleMove moveDir)
 {
-    if (m_gameOver || dt <= 0.f) {
+    if (m_gameOver || m_victory || dt <= 0.f) {
         return;
     }
 
@@ -62,6 +64,10 @@ void Game::update(float dt, PaddleMove moveDir)
     for (auto& blok : m_bloki) {
         if (!blok.isDestroyed() && m_pilka.collideBlock(blok.getGlobalBounds())) {
             blok.trafienie();
+            m_score += Config::POINTS_PER_HIT;
+            if (blok.isDestroyed()) {
+                m_score += Config::POINTS_PER_DESTROY;
+            }
             break;
         }
     }
@@ -71,6 +77,11 @@ void Game::update(float dt, PaddleMove moveDir)
             [](const Stone& s) { return s.isDestroyed(); }),
         m_bloki.end()
     );
+
+    if (m_bloki.empty()) {
+        m_victory = true;
+        return;
+    }
 
     if (m_pilka.getY() - m_pilka.getRadius() > Config::WINDOW_HEIGHT) {
         m_gameOver = true;
@@ -89,7 +100,7 @@ void Game::render(sf::RenderTarget& target) const
 bool Game::saveToFile(const std::string& filename) const
 {
     GameState state;
-    state.capture(m_paletka, m_pilka, m_bloki);
+    state.capture(m_paletka, m_pilka, m_bloki, m_score);
     return state.saveToFile(filename);
 }
 
@@ -99,7 +110,8 @@ bool Game::loadFromFile(const std::string& filename)
     if (!state.loadFromFile(filename)) {
         return false;
     }
-    state.apply(m_paletka, m_pilka, m_bloki);
+    state.apply(m_paletka, m_pilka, m_bloki, m_score);
     m_gameOver = false;
+    m_victory = m_bloki.empty();
     return true;
 }

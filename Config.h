@@ -26,10 +26,14 @@ namespace Config {
 
     // Klocki
     constexpr int BLOCK_COLS = 6;
-    constexpr int BLOCK_ROWS = 7;
+    constexpr int BLOCK_ROWS = 3;
     constexpr float BLOCK_GAP = 2.f;
-    constexpr float BLOCK_TOP_OFFSET = 30.f;
+    constexpr float BLOCK_TOP_OFFSET = 40.f;
     constexpr float BLOCK_HEIGHT = 20.f;
     constexpr float BLOCK_WIDTH = (WINDOW_WIDTH - (BLOCK_COLS - 1) * BLOCK_GAP) / BLOCK_COLS;
+
+    // Punktacja
+    constexpr int POINTS_PER_HIT = 10;
+    constexpr int POINTS_PER_DESTROY = 20;
 
 }
