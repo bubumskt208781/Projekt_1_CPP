@@ -4,7 +4,7 @@
 #include "Config.h"
 #include "Menu.h"
 #include "Game.h"
-#include "GameState.h"
+//usuwamy #include "GameState.h", odbiera tylko naciśniecia klawiszy, reszte robi game.h i cpp
 
 enum class AppState { Menu, Playing, Scores, Exiting };
 
@@ -43,10 +43,8 @@ int main()
                             currentState = AppState::Playing;
                         }
                         else if (menu.getSelectedItem() == 1) {
-                            GameState state;
-                            if (state.loadFromFile("zapis.txt")) {
-                                state.apply(game.getPaletka(), game.getPilka(), game.getBloki());
-                                game.clearGameOver();
+                            
+                            if (game.loadFromFile("zapis.txt")) {
                                 currentState = AppState::Playing;
                                 std::cout << "Gra wczytana!\n";
                             } else {
@@ -66,9 +64,8 @@ int main()
                         currentState = AppState::Menu;
                     }
                     else if (keyPressed->scancode == sf::Keyboard::Scancode::F5) {
-                        GameState state;
-                        state.capture(game.getPaletka(), game.getPilka(), game.getBloki());
-                        if (state.saveToFile("zapis.txt")) {
+                       
+                        if (game.saveToFile("zapis.txt")) {
                             std::cout << "Gra zapisana!\n";
                         } else {
                             std::cout << "Blad zapisu!\n";
@@ -88,11 +85,25 @@ int main()
                 break;
 
             case AppState::Playing:
-                game.update(dt);
+            {
+                PaddleMove moveDir = PaddleMove::None;
+                bool leftPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) ||
+                                   sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left);
+                bool rightPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) ||
+                                    sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right);
+
+                if (leftPressed && !rightPressed) {
+                    moveDir = PaddleMove::Left;
+                } else if (rightPressed && !leftPressed) {
+                    moveDir = PaddleMove::Right;
+                }
+
+                game.update(dt.asSeconds(), moveDir);
                 if (game.isGameOver()) {
                     currentState = AppState::Menu;
                 }
                 break;
+            }   
 
             case AppState::Scores:
                 break;
@@ -100,8 +111,9 @@ int main()
             case AppState::Exiting:
                 window.close();
                 break;
-        }
 
+        }
+        
         window.clear();
 
         if (currentState == AppState::Menu) {

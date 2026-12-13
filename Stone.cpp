@@ -8,7 +8,7 @@ const std::array<sf::Color, 4> Stone::m_colorLUT = {
 };
 
 Stone::Stone(sf::Vector2f startPos, sf::Vector2f rozmiar, int l)
-    : m_punktyZycia(l), m_jestZniszczony(false)
+    : m_punktyZycia(l>0 ? l : 0), m_jestZniszczony(l<=0)
 {
     setPosition(startPos);
     setSize(rozmiar);
@@ -22,18 +22,22 @@ void Stone::trafienie()
     if (m_jestZniszczony) return;
 
     m_punktyZycia -= 1;
-    aktualizujKolor();
 
     if (m_punktyZycia <= 0) {
+        m_punktyZycia = 0;
         m_jestZniszczony = true;
     }
+    aktualizujKolor();
 }
 
 void Stone::aktualizujKolor()
 {
-    if (m_punktyZycia >= 0 && m_punktyZycia < static_cast<int>(m_colorLUT.size())) {
-        setFillColor(m_colorLUT[m_punktyZycia]);
+    int idx = m_punktyZycia;
+    if (idx < 0) idx = 0;
+    if (idx >= static_cast<int>(m_colorLUT.size())) {
+        idx = static_cast<int>(m_colorLUT.size()) - 1;
     }
+    setFillColor(m_colorLUT[idx]);
 }
 
 void Stone::draw(sf::RenderTarget& target) const

@@ -1,20 +1,24 @@
 #include "Paletka.h"
 
 Paletka::Paletka(float startX, float startY, float startW, float startH, float startV)
-    : x(startX), y(startY), szerokosc(startW), wysokosc(startH), predkosc(startV) {
+    : x(startX), y(startY), szerokosc(startW), wysokosc(startH), predkosc(startV) 
+    
+{
+
     shape.setSize({szerokosc, wysokosc});
     shape.setOrigin({szerokosc / 2.f, wysokosc / 2.f});
     shape.setPosition({x, y});
     shape.setFillColor(sf::Color::Cyan);
+
 }
 
-void Paletka::moveLeft() {
-    x -= predkosc;
+void Paletka::moveLeft(float dt) {
+    x -= predkosc * dt;
     shape.setPosition({x, y});
 }
 
-void Paletka::moveRight() {
-    x += predkosc;
+void Paletka::moveRight(float dt) {
+    x += predkosc * dt;
     shape.setPosition({x, y});
 }
 

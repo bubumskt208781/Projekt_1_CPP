@@ -10,10 +10,10 @@ Pilka::Pilka(float startX, float startY, float startVx, float startVy, float r)
     shape.setFillColor(sf::Color::Yellow);
 }
 
-void Pilka::move()
+void Pilka::move(float dt)
 {
-    x += vx;
-    y += vy;
+    x += vx*dt;
+    y += vy*dt;
     shape.setPosition({x, y});
 }
 
@@ -34,18 +34,18 @@ void Pilka::bounceY()
 void Pilka::collideWalls(float width)
 {
     if (x - radius <= 0.f) {
-        bounceX();
+        vx = std::abs(vx); // zawsze odbijana w prawo
         x = radius;
         shape.setPosition({x, y});
     }
     else if (x + radius >= width) {
-        bounceX();
+        vx = -std::abs(vx); // zawsze odbijana w lewo, minus przed abs
         x = width - radius;
         shape.setPosition({x, y});
     }
 
     if (y - radius <= 0.f) {
-        bounceY();
+        vy = std::abs(vy); // zawsze odbijana w dol
         y = radius;
         shape.setPosition({x, y});
     }
@@ -53,6 +53,10 @@ void Pilka::collideWalls(float width)
 
 bool Pilka::collidePaddle(const Paletka& p)
 {
+    if (vy <= 0.f) {
+        return false; // odbijana tylko, gdy pilka leci w dol
+    }
+
     float palX = p.getX();
     float palY = p.getY();
     float palW = p.getWidth();
@@ -70,6 +74,43 @@ bool Pilka::collidePaddle(const Paletka& p)
     return false;
 }
 
+bool Pilka::collideBlock(const sf::FloatRect& blockBounds)
+{
+    auto intersection = getBounds().findIntersection(blockBounds);
+    if (!intersection.has_value()) {
+        return false;
+    }
+
+    float overlapX = intersection->size.x;
+    float overlapY = intersection->size.y;
+
+    if (overlapX < overlapY) 
+    {
+
+        bounceX();
+        float blockCenterX = blockBounds.position.x + blockBounds.size.x / 2.f;
+        if (x < blockCenterX) {
+            x -= overlapX;
+        } else {
+            x += overlapX;
+        }
+    }
+    else 
+    {
+
+        bounceY();
+        float blockCenterY = blockBounds.position.y + blockBounds.size.y / 2.f;
+        if (y < blockCenterY) {
+            y -= overlapY;
+        } else {
+            y += overlapY;
+        }
+    }
+
+    shape.setPosition({x, y});
+    return true;
+}
+
 void Pilka::draw(sf::RenderTarget& target) const
 {
     target.draw(shape);
@@ -82,4 +123,12 @@ void Pilka::reset(sf::Vector2f pos, sf::Vector2f vel)
     vx = vel.x;
     vy = vel.y;
     shape.setPosition({x, y});
+}
+
+sf::FloatRect Pilka::getBounds() const
+{
+    return sf::FloatRect(
+        {x - radius, y - radius},
+        {radius * 2.f, radius * 2.f}
+    );
 }

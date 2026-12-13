@@ -8,20 +8,21 @@ namespace Config {
     constexpr float WINDOW_WIDTH = static_cast<float>(WINDOW_WIDTH_PX);
     constexpr float WINDOW_HEIGHT = static_cast<float>(WINDOW_HEIGHT_PX);
     constexpr unsigned int FPS_LIMIT = 60;
+    constexpr float MAX_DT = 0.05f;
 
-    // Paletka
+    // Paletka, zmiana sposobu obliczania prędkosci z px/klatke na px/sekunde, tak samo dla pilki
     constexpr float PADDLE_WIDTH = 100.f;
     constexpr float PADDLE_HEIGHT = 20.f;
     constexpr float PADDLE_START_X = WINDOW_WIDTH / 2.f;
     constexpr float PADDLE_START_Y = 560.f;
-    constexpr float PADDLE_SPEED = 8.f;
+    constexpr float PADDLE_SPEED = 480.f;
 
     // Pilka
     constexpr float BALL_RADIUS = 8.f;
     constexpr float BALL_START_X = WINDOW_WIDTH / 2.f;
     constexpr float BALL_START_Y = 450.f;
-    constexpr float BALL_START_VX = 4.f;
-    constexpr float BALL_START_VY = -3.f;
+    constexpr float BALL_START_VX = 240.f;
+    constexpr float BALL_START_VY = -180.f;
 
     // Klocki
     constexpr int BLOCK_COLS = 6;

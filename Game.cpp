@@ -1,5 +1,6 @@
 #include "Game.h"
 #include "Config.h"
+#include "GameState.h"
 #include <algorithm>
 
 Game::Game()
@@ -36,36 +37,32 @@ void Game::reset()
     }
 }
 
-void Game::update(sf::Time dt)
+void Game::update(float dt, PaddleMove moveDir)
 {
-    (void)dt;
-
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) ||
-        sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left)) {
-        m_paletka.moveLeft();
+    if (m_gameOver || dt <= 0.f) {
+        return;
     }
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) ||
-        sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right)) {
-        m_paletka.moveRight();
+
+    if (dt > Config::MAX_DT) {
+        dt = Config::MAX_DT;
+    }
+
+    if (moveDir == PaddleMove::Left) {
+        m_paletka.moveLeft(dt);
+    }
+    else if (moveDir == PaddleMove::Right) {
+        m_paletka.moveRight(dt);
     }
     m_paletka.clampToBounds(Config::WINDOW_WIDTH);
 
-    m_pilka.move();
+    m_pilka.move(dt);
     m_pilka.collideWalls(Config::WINDOW_WIDTH);
     m_pilka.collidePaddle(m_paletka);
 
-    sf::FloatRect ballBounds(
-        {m_pilka.getX() - m_pilka.getRadius(), m_pilka.getY() - m_pilka.getRadius()},
-        {m_pilka.getRadius() * 2.f, m_pilka.getRadius() * 2.f}
-    );
-
     for (auto& blok : m_bloki) {
-        if (!blok.isDestroyed()) {
-            if (ballBounds.findIntersection(blok.getGlobalBounds()).has_value()) {
-                blok.trafienie();
-                m_pilka.bounceY();
-                break;
-            }
+        if (!blok.isDestroyed() && m_pilka.collideBlock(blok.getGlobalBounds())) {
+            blok.trafienie();
+            break;
         }
     }
 
@@ -87,4 +84,22 @@ void Game::render(sf::RenderTarget& target) const
     }
     m_paletka.draw(target);
     m_pilka.draw(target);
+}
+
+bool Game::saveToFile(const std::string& filename) const
+{
+    GameState state;
+    state.capture(m_paletka, m_pilka, m_bloki);
+    return state.saveToFile(filename);
+}
+
+bool Game::loadFromFile(const std::string& filename)
+{
+    GameState state;
+    if (!state.loadFromFile(filename)) {
+        return false;
+    }
+    state.apply(m_paletka, m_pilka, m_bloki);
+    m_gameOver = false;
+    return true;
 }

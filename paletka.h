@@ -10,14 +10,14 @@ private:
     float y;
     float szerokosc;
     float wysokosc;
-    float predkosc;
+    float predkosc; //zmiana na px/s, nie px/klatke
     sf::RectangleShape shape;
 
 public:
     Paletka(float startX, float startY, float startW, float startH, float startV);
 
-    void moveLeft();
-    void moveRight();
+    void moveLeft(float dt);
+    void moveRight(float dt);
     void clampToBounds(float width);
     void draw(sf::RenderTarget& target) const;
     void setPosition(sf::Vector2f pos);
