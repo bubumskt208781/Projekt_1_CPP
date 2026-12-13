@@ -16,6 +16,10 @@ private:
     sf::Text m_endTitleText;
     sf::Text m_endInfoText;
 
+    sf::Text m_scoresTitleText;
+    sf::Text m_scoresListText;
+    sf::Text m_scoresHintText;
+
     void centerText(sf::Text& text, float x, float y);
 
 public:
@@ -23,9 +27,11 @@ public:
 
     void setScore(int score);
     void setEndScreen(bool victory, int finalScore);
+    void setScoresScreen(const std::vector<int>& scores);
 
     void drawGameplay(sf::RenderTarget& target) const;
     void drawEndScreen(sf::RenderTarget& target) const;
+    void drawScoresScreen(sf::RenderTarget& target) const;
 
 };
 

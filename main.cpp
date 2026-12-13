@@ -5,7 +5,8 @@
 #include "Menu.h"
 #include "Game.h"
 #include "Hud.h"
-//usuwamy #include "GameState.h", odbiera tylko naciśniecia klawiszy, reszte robi game.h i cpp
+#include "ScoreManager.h"
+//usuwam #include "GameState.h", odbiera tylko naciśniecia klawiszy, reszte robi game.h i cpp
 
 enum class AppState { Menu, Playing, GameOver, Victory, Scores, Exiting };
 
@@ -21,6 +22,8 @@ int main()
     Menu menu(Config::WINDOW_WIDTH, Config::WINDOW_HEIGHT);
     Hud hud(Config::WINDOW_WIDTH, Config::WINDOW_HEIGHT);
     Game game;
+    ScoreManager scoreManager(5);
+    scoreManager.loadFromFile("wyniki.txt"); 
     AppState currentState = AppState::Menu;
     sf::Clock deltaClock;
 
@@ -30,6 +33,7 @@ int main()
         while (const std::optional<sf::Event> event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
                 currentState = AppState::Exiting;
+                window.close();
             }
 
             if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>()) {
@@ -43,11 +47,13 @@ int main()
                     else if (keyPressed->scancode == sf::Keyboard::Scancode::Enter) {
                         if (menu.getSelectedItem() == 0) {
                             game.reset();
+                            hud.setScore(game.getScore());
                             currentState = AppState::Playing;
                         }
                         else if (menu.getSelectedItem() == 1) {
                             
                             if (game.loadFromFile("zapis.txt")) {
+                                hud.setScore(game.getScore());
                                 currentState = AppState::Playing;
                                 std::cout << "Gra wczytana!\n";
                             } else {
@@ -55,6 +61,7 @@ int main()
                             }
                         }
                         else if (menu.getSelectedItem() == 2) {
+                            hud.setScoresScreen(scoreManager.getScores());
                             currentState = AppState::Scores;
                         }
                         else if (menu.getSelectedItem() == 3) {
@@ -115,10 +122,14 @@ int main()
                 hud.setScore(game.getScore());
 
                 if (game.isVictory()) {
+                    scoreManager.addScore(game.getScore());
+                    scoreManager.saveToFile("wyniki.txt");
                     hud.setEndScreen(true, game.getScore());
                     currentState = AppState::Victory;
                 }
                 else if (game.isGameOver()) {
+                    scoreManager.addScore(game.getScore());
+                    scoreManager.saveToFile("wyniki.txt");
                     hud.setEndScreen(false, game.getScore());
                     currentState = AppState::GameOver;
                 }
@@ -138,6 +149,11 @@ int main()
 
         }
 
+        if (!window.isOpen()) 
+        {
+            break;
+        }
+
         window.clear();
 
         if (currentState == AppState::Menu) {
@@ -150,6 +166,9 @@ int main()
         else if (currentState == AppState::GameOver || currentState == AppState::Victory) {
             game.render(window);
             hud.drawEndScreen(window);
+        }
+        else if (currentState == AppState::Scores) {
+            hud.drawScoresScreen(window);
         }
 
         window.display();
