@@ -19,8 +19,8 @@ private:
     bool m_victory = false;
     
 public:
-
     Game();
+    void run();
     void reset();
     void update(float dt, PaddleMove moveDir = PaddleMove::None);
     void render(sf::RenderTarget& target) const;
@@ -32,8 +32,8 @@ public:
     bool isVictory() const { return m_victory; }
     int getScore() const { return m_score; }
 
-    const Paletka& getPaletka() { return m_paletka; }
-    const Pilka& getPilka() { return m_pilka; }
+    const Paletka& getPaletka() const { return m_paletka; } // dodałem zapomniane wcześniej const do getterów w celu zabezpieczenia przed modyfikacją obiektów z zewnątrz
+    const Pilka& getPilka() const { return m_pilka; }
     std::size_t getBlockCount() const { return m_bloki.size(); }
 
 };
