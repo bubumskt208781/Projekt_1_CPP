@@ -4,7 +4,7 @@
 
 
 namespace Config {
-    
+
     bool loadFromFile(const std::string& filename) 
     {
     std::ifstream file(filename);
@@ -62,6 +62,8 @@ namespace Config {
 
     if (!hasPaddleStartX) PADDLE_START_X = WINDOW_WIDTH / 2.f;
     if (!hasBallStartX)   BALL_START_X   = WINDOW_WIDTH / 2.f;
+
+    BLOCK_WIDTH = (WINDOW_WIDTH - (BLOCK_COLS - 1) * BLOCK_GAP) / BLOCK_COLS;
 
     return true;
     }
